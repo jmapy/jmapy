@@ -1,0 +1,138 @@
+[project]
+name = "jmapy"
+version = "1.0.0"
+description = "Async JMAP client with typed method chains"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Nathan Zilora", email = "njz@cvm.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "aiohttp>=3.14",
+    "aiosse>=1.0.0",
+    "dnspython>=2.8.0",
+    "pydantic>=2.12.5",
+]
+keywords = [
+    "jmap",
+    "email",
+    "mail",
+    "rfc8620",
+    "asyncio",
+    "aiohttp",
+    "pydantic",
+    "oauth",
+]
+# No License :: classifier: with the license expression above, PEP 639 forbids
+# one. The Python versions are the ones CI tests the wheel on.
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Framework :: AsyncIO",
+    "Framework :: aiohttp",
+    "Framework :: Pydantic :: 2",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Communications :: Email",
+    "Topic :: Communications :: Email :: Email Clients (MUA)",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/jmapy/jmapy"
+Documentation = "https://jmapy.github.io/jmapy/"
+Source = "https://github.com/jmapy/jmapy"
+Issues = "https://github.com/jmapy/jmapy/issues"
+
+[project.optional-dependencies]
+# Encrypted push subscriptions (PushKeys, RFC 8291): jmapy[crypto]
+crypto = [
+    "cryptography>=46.0.7",
+]
+
+[tool.pyright]
+include = ["src", "tests"]
+# The oldest Python that requires-python allows, so that using something newer
+# is an error here and not only in CI's run on that Python
+pythonVersion = "3.12"
+reportMissingTypeStubs=false
+reportExplicitAny=false
+reportImportCycles=false
+
+[tool.ruff]
+lint.select = ["ALL"]
+lint.ignore = [
+    "ISC003",
+    "COM812", 
+    "D100", "D415", "D101", "D103", "D107", "D102", "D105", "D203", "D212", "D106", "D104",
+    "PLR2004", "PLR0913", "PLR0917",
+    "S101",
+    "TD003",
+    "FIX002",
+    "FBT001",
+    "RET504",
+    "INP001",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# CI's scripts print what they do (T201) and run pip and pytest (S603).
+".github/**" = ["T201", "S603"]
+
+
+[tool.pytest.ini_options]
+# Import jmapy from the source tree, also where the venv has it installed, so
+# coverage measures the files under src/jmapy everywhere
+pythonpath = ["src"]
+
+[tool.coverage.run]
+source = ["src/jmapy"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+# jmapy has no __init__.py, so report its modules that no test imports too
+include_namespace_packages = true
+# Like `if TYPE_CHECKING:`, which coverage excludes itself, this is always true
+partial_also = ['^\s*if not (typing\.)?TYPE_CHECKING:']
+
+[build-system]
+requires = ["uv_build>=0.9.26,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = "src"
+module-name = "jmapy"
+namespace = true
+
+[dependency-groups]
+# What the tests need: .github/workflows/test.yml installs it with the wheel
+test = [
+    # The crypto extra's, so that its tests run and its code type-checks
+    "cryptography>=46.0.7",
+    "pytest>=9.0.2",
+    # Runs tests that race real pushes and timers several times, to catch flakes
+    "pytest-repeat>=0.9.4",
+]
+dev = [
+    { include-group = "test" },
+    "basedpyright>=1.40.2",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
+]
+docs = [
+    "furo>=2025.12.19",
+    "sphinx>=9.2.0",
+]
+
+[tool.uv.dependency-groups]
+# Sphinx 9.2 needs Python 3.13, which is more than jmapy does. The docs are
+# built with the Python in .python-version.
+docs = { requires-python = ">=3.13" }

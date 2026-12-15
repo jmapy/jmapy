@@ -1,0 +1,44 @@
+# Builds jmapy's sdist and its wheel. jmapy is pure Python, so there is one
+# wheel, py3-none-any, for every platform and every Python that
+# requires-python allows. Called by ci.yml; test.yml then tests what this
+# uploads.
+name: Build
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  dist:
+    name: sdist and wheel
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          # Nothing worth caching for a build, and a cache shared with other
+          # refs could otherwise leak into what a tag releases
+          enable-cache: false
+      # The sdist, then the wheel built from it, so that a file missing from
+      # the sdist fails here rather than for whoever installs it
+      - run: uv build
+      - name: Check that there is one wheel, for any platform
+        run: |
+          ls -l dist
+          wheels=(dist/*.whl)
+          if [ "${#wheels[@]}" != 1 ] || [[ "${wheels[0]}" != *-py3-none-any.whl ]]; then
+            echo "::error::Expected one py3-none-any wheel, found: ${wheels[*]}"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: |
+            dist/*.tar.gz
+            dist/*.whl
+          if-no-files-found: error

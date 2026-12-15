@@ -1,0 +1,61 @@
+# Tests what build.yml built. The source gets ruff and basedpyright, and every
+# test with 100% line and branch coverage required: less fails the workflow,
+# and with it a release. The docs must build without a warning. Then the wheel
+# is installed on its own, for each Python, and the whole suite runs against
+# it. Called by ci.yml, after build.yml.
+name: Test
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: ruff, basedpyright, 100% coverage, docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          # A cache shared with other refs could otherwise leak into a release
+          enable-cache: false
+      # Python from .python-version, packages from uv.lock
+      - run: uv sync --locked
+      - run: uv run --locked ruff check .
+      - run: uv run --locked ruff format --check .
+      - run: uv run --locked basedpyright
+      - run: uv run --locked pytest --cov --cov-fail-under=100
+      - run: uv run --locked --group docs sphinx-build -W --keep-going -b html docs _site
+      # The site, for ci.yml to deploy to GitHub Pages from the default branch
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  wheel:
+    name: wheel, Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      # One Python failing doesn't stop the others, so a run shows them all
+      fail-fast: false
+      matrix:
+        # Each Python that requires-python allows. One platform is enough: the
+        # wheel has no compiled code, so every platform installs the same file.
+        python: ["3.12", "3.13", "3.14", "3.15"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: wheelhouse
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python .github/scripts/test_wheel.py

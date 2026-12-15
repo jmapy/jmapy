@@ -1,0 +1,118 @@
+# jmapy's pipeline:
+#
+#   pull request, or push to a branch:     Build -> Test
+#   push to main:                          Build -> Test -> Docs
+#   version tag (e.g. 1.0.0) on main:      Build -> Test -> Publish
+#
+# Build (build.yml) makes the sdist and the wheel, and Test (test.yml) checks
+# the source at 100% coverage, builds the docs and runs the suite against the
+# wheel. Docs deploys the site Test built to GitHub Pages. Publish uploads the
+# sdist and the wheel to PyPI, by trusted publishing: PyPI accepts this
+# workflow, ci.yml, in the environment pypi, without a stored token.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+    # Version tags, such as 1.0.0 or 1.1.0rc1. Publish checks that the tag is
+    # the version in pyproject.toml.
+    tags: ["[0-9]+.[0-9]+.[0-9]+*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # A newer push to a branch or pull request supersedes a run in progress. A
+  # release runs to its end, and so does a run on the default branch, which
+  # deploys the docs.
+  cancel-in-progress: >-
+    ${{ github.ref_type != 'tag'
+    && github.ref_name != github.event.repository.default_branch }}
+
+jobs:
+  build:
+    name: Build
+    # A pull request from a branch of this repository is already built by the
+    # push to that branch; one from a fork needs a run of its own
+    if: >-
+      github.event_name != 'pull_request'
+      || github.event.pull_request.head.repo.full_name != github.repository
+    # A reusable workflow called with ./ is loaded from the caller's own commit,
+    # as with $/, which actionlint doesn't know yet
+    uses: ./.github/workflows/build.yml # zizmor: ignore[self-repository]
+
+  test:
+    name: Test
+    needs: build
+    uses: ./.github/workflows/test.yml # zizmor: ignore[self-repository]
+
+  docs:
+    name: Deploy the docs
+    needs: test
+    # The site documents the default branch
+    if: >-
+      github.event_name == 'push'
+      && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      # Deploying to Pages: the job proves to GitHub which workflow it is
+      pages: write
+      id-token: write
+    concurrency:
+      # One deploy at a time, each to its end
+      group: pages
+      cancel-in-progress: false
+    steps:
+      # The site that Test built and uploaded: nothing is built here, with
+      # these permissions
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  publish:
+    name: Publish to PyPI
+    needs: test
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: pypi
+      url: https://pypi.org/project/jmapy/${{ github.ref_name }}/
+    permissions:
+      contents: read
+      # Trusted publishing: the job proves to PyPI which workflow it is
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Every branch, to check that the tag is on the default one
+          fetch-depth: 0
+      - name: Check that the tag is the version, on the default branch
+        env:
+          TAG: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          version="$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          if [ "$TAG" != "$version" ]; then
+            echo "::error::Tag $TAG does not match version $version in pyproject.toml"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" "origin/$DEFAULT_BRANCH"; then
+            echo "::error::Tag $TAG is not on $DEFAULT_BRANCH"
+            exit 1
+          fi
+      # The sdist and the wheel Build made, which Test passed
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/

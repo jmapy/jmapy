@@ -1,0 +1,27 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+wheelhouse/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Secrets
+.env
+
+# Local scratch script that talks to a live server
+main.py
+
+# Test coverage
+.coverage
+
+# Nix and direnv
+.direnv/
+result
+
+# Sphinx output
+docs/_build/

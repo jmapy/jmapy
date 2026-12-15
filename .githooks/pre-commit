@@ -1,0 +1,8 @@
+#!/bin/bash
+
+set -e
+
+# Apply what can be fixed automatically, then run the flake's checks
+nix fmt
+nix flake check
+git add -u
