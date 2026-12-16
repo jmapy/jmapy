@@ -73,3 +73,10 @@ Install
 
    comparison
    api/index
+
+.. toctree::
+   :caption: Capabilities
+
+   jmapy-mail <https://jmapy.github.io/jmapy-mail/>
+   jmapy-submission <https://jmapy.github.io/jmapy-submission/>
+   jmapy-stalwart <https://jmapy.github.io/jmapy-stalwart/>

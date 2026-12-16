@@ -64,9 +64,18 @@ pip install jmapy
 
 jmapy needs Python 3.12 or later. It is pure Python, so the same wheel installs
 on every platform. Encrypted push subscriptions and VAPID checks need the
-`crypto` extra: `pip install "jmapy[crypto]"`. Other capabilities are packages
-of their own: `jmapy-mail` (RFC 8621 mail), `jmapy-submission` (sending) and
-`jmapy-stalwart` (Stalwart management). The example above needs `jmapy-mail`.
+`crypto` extra: `pip install "jmapy[crypto]"`.
+
+Other capabilities are packages of their own, each with its own repository and
+documentation:
+
+| Package | What it adds | Links |
+| --- | --- | --- |
+| `jmapy-mail` | JMAP Mail (RFC 8621) | [repository](https://github.com/jmapy/jmapy-mail), [docs](https://jmapy.github.io/jmapy-mail/) |
+| `jmapy-submission` | JMAP Submission (RFC 8621), for sending mail | [repository](https://github.com/jmapy/jmapy-submission), [docs](https://jmapy.github.io/jmapy-submission/) |
+| `jmapy-stalwart` | Stalwart's management API | [repository](https://github.com/jmapy/jmapy-stalwart), [docs](https://jmapy.github.io/jmapy-stalwart/) |
+
+The example above needs `jmapy-mail`.
 
 ## Documentation
 

@@ -139,6 +139,33 @@ def _unlink_builtins(_app: object, doctree: nodes.document) -> None:
             node.replace_self(node.children)
 
 
+# The add-on packages have sites of their own beside this one. A link to one, as
+# those under Capabilities in the sidebar are, opens in a new tab.
+_ADDON_LINK = 'href="https://jmapy.github.io/jmapy-'
+
+
+def _in_new_tab(html: str) -> str:
+    return html.replace(_ADDON_LINK, f'target="_blank" rel="noopener" {_ADDON_LINK}')
+
+
+def _open_addons_in_new_tab(
+    _app: Sphinx,
+    _pagename: str,
+    _templatename: str,
+    context: dict[str, typing.Any],
+    _doctree: object,
+) -> None:
+    # The sidebar: the theme makes it from toctree(), which it calls after this.
+    toctree = context.get("toctree")
+    if toctree is not None:
+        context["toctree"] = lambda **options: _in_new_tab(toctree(**options))
+    # The page: the contents on the front page, and any link in the text.
+    if "body" in context:
+        context["body"] = _in_new_tab(context["body"])
+
+
 def setup(app: Sphinx) -> None:
     _ = app.connect("autodoc-skip-member", _skip_unevaluable_alias)
     _ = app.connect("doctree-read", _unlink_builtins)
+    # Before the theme's own handler, which runs at the default priority
+    _ = app.connect("html-page-context", _open_addons_in_new_tab, priority=400)
