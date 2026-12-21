@@ -127,12 +127,11 @@ dev = [
     "pytest-cov>=7.1.0",
     "ruff>=0.17.7",
 ]
-docs = [
-    "furo>=2025.12.19",
-    "sphinx>=9.2.0",
-]
-
-[tool.uv.dependency-groups]
 # Sphinx 9.2 needs Python 3.13, which is more than jmapy does. The docs are
-# built with the Python in .python-version.
-docs = { requires-python = ">=3.13" }
+# built with the Python in .python-version. These are markers rather than
+# [tool.uv.dependency-groups] requires-python, which uv writes in uv.lock as a
+# group-requires-python table that uv2nix can't read.
+docs = [
+    "furo>=2025.12.19; python_version >= '3.13'",
+    "sphinx>=9.2.0; python_version >= '3.13'",
+]
