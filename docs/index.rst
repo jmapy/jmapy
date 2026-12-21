@@ -41,8 +41,10 @@ What it covers:
 - **Repositories**: local copies of a type's objects, kept current by push, in
   memory or in Redis/Valkey.
 - **OAuth 2.0 and 2.1** logins, which renew their own tokens.
-- **Batteries Not Included**: Other capabilities install as add-on packages: ``jmapy-mail`` (RFC 8621 mail),
-  ``jmapy-submission`` (sending), ``jmapy-stalwart`` (Stalwart management). Install only what you need.
+- **Batteries Not Included**: Other capabilities install as add-on packages,
+  listed under Capabilities below: mail, sending, vacation responses, read
+  receipts, quotas, contacts, Sieve scripts and Stalwart management. Install
+  only what you need.
 
 Install
 -------
@@ -79,4 +81,9 @@ Install
 
    jmapy-mail <https://jmapy.github.io/jmapy-mail/>
    jmapy-submission <https://jmapy.github.io/jmapy-submission/>
+   jmapy-vacationresponse <https://jmapy.github.io/jmapy-vacationresponse/>
+   jmapy-mdn <https://jmapy.github.io/jmapy-mdn/>
+   jmapy-quota <https://jmapy.github.io/jmapy-quota/>
+   jmapy-contacts <https://jmapy.github.io/jmapy-contacts/>
+   jmapy-sieve <https://jmapy.github.io/jmapy-sieve/>
    jmapy-stalwart <https://jmapy.github.io/jmapy-stalwart/>
