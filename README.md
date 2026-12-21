@@ -73,6 +73,11 @@ documentation:
 | --- | --- | --- |
 | `jmapy-mail` | JMAP Mail (RFC 8621) | [repository](https://github.com/jmapy/jmapy-mail), [docs](https://jmapy.github.io/jmapy-mail/) |
 | `jmapy-submission` | JMAP Submission (RFC 8621), for sending mail | [repository](https://github.com/jmapy/jmapy-submission), [docs](https://jmapy.github.io/jmapy-submission/) |
+| `jmapy-vacationresponse` | JMAP Vacation Response (RFC 8621), for automatic replies | [repository](https://github.com/jmapy/jmapy-vacationresponse), [docs](https://jmapy.github.io/jmapy-vacationresponse/) |
+| `jmapy-mdn` | JMAP MDN (RFC 9007), for read receipts (beta) | [repository](https://github.com/jmapy/jmapy-mdn), [docs](https://jmapy.github.io/jmapy-mdn/) |
+| `jmapy-quota` | JMAP Quotas (RFC 9425) (beta) | [repository](https://github.com/jmapy/jmapy-quota), [docs](https://jmapy.github.io/jmapy-quota/) |
+| `jmapy-contacts` | JMAP Contacts (RFC 9610), for address books and contact cards (beta) | [repository](https://github.com/jmapy/jmapy-contacts), [docs](https://jmapy.github.io/jmapy-contacts/) |
+| `jmapy-sieve` | JMAP Sieve Scripts (RFC 9661), for mail filters (beta) | [repository](https://github.com/jmapy/jmapy-sieve), [docs](https://jmapy.github.io/jmapy-sieve/) |
 | `jmapy-stalwart` | Stalwart's management API | [repository](https://github.com/jmapy/jmapy-stalwart), [docs](https://jmapy.github.io/jmapy-stalwart/) |
 
 The example above needs `jmapy-mail`.

@@ -210,11 +210,13 @@ Coverage
      - Yes
      - No
    * - Mail (RFC 8621)
-     - Add-ons ``jmapy-mail``, ``jmapy-submission``; no VacationResponse
+     - Add-ons ``jmapy-mail``, ``jmapy-submission``,
+       ``jmapy-vacationresponse``, ``jmapy-mdn``; no S/MIME
      - Mail, submission, vacation, MDN, S/MIME
      - Email, Mailbox, Thread, SearchSnippet, Identity, EmailSubmission
    * - Other specs
-     - Stalwart management (``jmapy-stalwart``)
+     - Add-ons ``jmapy-quota``, ``jmapy-contacts``, ``jmapy-sieve``;
+       Stalwart management (``jmapy-stalwart``)
      - Contacts, quotas, Sieve; calendars and files (experimental)
      - Fastmail MaskedEmail
    * - Your own types
